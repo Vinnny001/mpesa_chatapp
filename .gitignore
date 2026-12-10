@@ -1,0 +1,6 @@
+node_modules/
+# Live M-Pesa credentials: never commit
+.env
+.env.*
+!.env.example
+*.log
