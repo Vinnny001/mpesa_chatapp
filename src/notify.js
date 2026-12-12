@@ -17,6 +17,8 @@ export function eventOf(t) {
     resultCode: t.resultCode ?? null,
     resultDesc: t.resultDesc || null,
     balances: t.balances || undefined,
+    chargesPaidFunds: t.chargesPaidFunds ?? undefined,
+    utilityFunds: t.utilityFunds ?? undefined,
     at: t.updatedAt,
   };
 }

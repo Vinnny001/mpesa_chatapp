@@ -21,6 +21,8 @@ const mpesaTxnSchema = new mongoose.Schema(
     receipt: String, // M-Pesa transaction code (e.g. SKD7XXXXXX)
     receiverName: String, // B2C: "2547... - JOHN DOE" as M-Pesa registered it
     paidAmount: Number, // what Safaricom says was paid
+    chargesPaidFunds: Number, // B2C: the charges account's balance after this payout
+    utilityFunds: Number, // B2C: the utility account's balance after this payout
     balances: { type: mongoose.Schema.Types.Mixed, default: undefined }, // account balance query
     confirmedByQuery: Boolean, // an STK result double-checked with Safaricom
     lastQueryAt: Date,

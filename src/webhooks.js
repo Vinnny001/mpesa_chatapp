@@ -96,6 +96,9 @@ async function onB2c(body, { timeout = false } = {}) {
           receipt: p.TransactionReceipt || r.TransactionID || undefined,
           receiverName: p.ReceiverPartyPublicName || undefined,
           paidAmount: Number(p.TransactionAmount) || undefined,
+          // What's left in the account M-Pesa takes its charges from (the admin page tracks the cost).
+          chargesPaidFunds: p.B2CChargesPaidAccountAvailableFunds != null ? Number(p.B2CChargesPaidAccountAvailableFunds) : undefined,
+          utilityFunds: p.B2CUtilityAccountAvailableFunds != null ? Number(p.B2CUtilityAccountAvailableFunds) : undefined,
         },
     body
   );
