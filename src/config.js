@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import 'dotenv/config';
 
 /*
@@ -55,7 +56,8 @@ export const config = {
   b2cShortCode: env('MPESA_B2C_SHORTCODE') || env('MPESA_SHORTCODE'),
   initiatorName: env('MPESA_B2C_INITIATOR_NAME'),
   // The encrypted initiator credential. Never sent to the app.
-  securityCredential: env('MPESA_B2C_SECURITY_CREDENTIAL'),
+  // Base64 never contains spaces or line breaks; a paste that wrapped the value does.
+  securityCredential: (env('MPESA_B2C_SECURITY_CREDENTIAL') || '').replace(/\s+/g, '') || undefined,
   b2cCommand: env('MPESA_B2C_COMMAND') || 'BusinessPayment',
 
   // Where Safaricom sends results (overridable one by one, as in the old config).
@@ -118,4 +120,18 @@ export function validateCallbackConfig() {
   if (config.mock) return true;
   check({ 'MPESA_PUBLIC_URL + MPESA_CALLBACK_TOKEN (STK callback URL)': config.callbackUrl }, 'callback');
   return true;
+}
+
+/**
+ * A safe fingerprint of the payout login, for the logs: lengths and a short hash, never the values.
+ * Compare it with the same line from a setup that works (node scripts/b2c-fingerprint.js there).
+ */
+export function b2cFingerprint(name = config.initiatorName, credential = config.securityCredential) {
+  const hash = (v) => (v ? createHash('sha256').update(v).digest('hex').slice(0, 10) : '-');
+  const bytes = credential ? Buffer.from(credential, 'base64').length : 0;
+  return [
+    `initiator "${name ? name[0] + '…' : '-'}" len ${name?.length || 0} #${hash(name)}${/\s{2}/.test(name || '') ? ' (double space!)' : ''}`,
+    `credential len ${credential?.length || 0} (${bytes} bytes${bytes && bytes !== 256 && bytes !== 512 ? ', not a valid credential size!' : ''}) #${hash(credential)}`,
+    `shortcode ${config.b2cShortCode || '-'} · ${config.b2cCommand} · ${config.live ? 'production' : 'sandbox'}`,
+  ].join(' · ');
 }

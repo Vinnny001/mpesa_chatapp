@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import { config } from './config.js';
+import { config, b2cFingerprint } from './config.js';
 import { DarajaError, accessToken, accountBalance, b2c, msisdn, stkPush, transactionStatus } from './daraja.js';
 import { MpesaTxn } from './models.js';
 import { eventOf, notifySoon } from './notify.js';
@@ -52,7 +52,7 @@ router.get(
         credentials = e.message;
       }
     }
-    res.json({ live: config.live, mock: config.mock, callbacks: !!config.callbackUrl, b2c: !!(config.initiatorName && config.securityCredential && config.b2cResultUrl), credentials });
+    res.json({ live: config.live, mock: config.mock, payoutLogin: b2cFingerprint(), callbacks: !!config.callbackUrl, b2c: !!(config.initiatorName && config.securityCredential && config.b2cResultUrl), credentials });
   })
 );
 

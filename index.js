@@ -1,7 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
-import { config, validateConfig } from './src/config.js';
+import { config, validateConfig, b2cFingerprint } from './src/config.js';
 import internal from './src/internal.js';
 import webhooks from './src/webhooks.js';
 import { startNotifier } from './src/notify.js';
@@ -28,5 +28,6 @@ startSweeper();
 app.listen(config.port, () => {
   const mode = config.mock ? 'TEST MODE (simulated M-Pesa, no money moves)' : config.live ? 'LIVE M-Pesa' : 'M-Pesa sandbox';
   console.log(`[mpesa] listening on http://localhost:${config.port} · ${mode}`);
+  console.log('[mpesa] B2C: ' + b2cFingerprint());
   if (!config.mock && !config.callbackUrl) console.warn('[mpesa] MPESA_PUBLIC_URL / MPESA_CALLBACK_TOKEN not set: top-ups and payouts are refused until they are');
 });
